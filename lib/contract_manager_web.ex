@@ -86,6 +86,7 @@ defmodule ContractManagerWeb do
       import Phoenix.HTML
       # Core UI components
       import ContractManagerWeb.CoreComponents
+      import ContractManagerWeb.ContractComponents
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

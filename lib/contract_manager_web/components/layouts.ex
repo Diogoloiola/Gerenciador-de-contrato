@@ -35,42 +35,80 @@ defmodule ContractManagerWeb.Layouts do
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex flex-column px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
-            <.theme_toggle />
-          </li>
-          <li>
-            <a href="https://hexdocs.pm/phoenix/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </header>
+    <div class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,116,144,0.08),_transparent_32rem)]">
+      <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <.link
+            navigate={if(@current_scope, do: ~p"/contracts", else: ~p"/")}
+            class="group flex items-center gap-3"
+          >
+            <span class="grid size-9 place-items-center rounded-xl bg-slate-950 text-white shadow-sm transition group-hover:-translate-y-0.5">
+              <.icon name="hero-document-text" class="size-5" />
+            </span>
+            <span>
+              <span class="block text-sm font-bold tracking-tight text-slate-950">
+                Contract Manager
+              </span>
+              <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-700">
+                Histórico verificável
+              </span>
+            </span>
+          </.link>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
-      </div>
-    </main>
+          <div :if={@current_scope && @current_scope.user} class="flex items-center gap-2 sm:gap-4">
+            <nav class="hidden items-center gap-1 sm:flex" aria-label="Navegação principal">
+              <.link
+                navigate={~p"/contracts"}
+                class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+              >
+                Contratos
+              </.link>
+            </nav>
+            <div class="hidden text-right md:block">
+              <p class="max-w-52 truncate text-xs font-semibold text-slate-800">
+                {@current_scope.user.email}
+              </p>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                {role_label(@current_scope.user.role)}
+              </p>
+            </div>
+            <.link
+              href={~p"/users/settings"}
+              class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-slate-300 hover:bg-white hover:text-slate-950"
+              aria-label="Configurações"
+            >
+              <.icon name="hero-cog-6-tooth" class="size-4" />
+            </.link>
+            <.link
+              href={~p"/users/log-out"}
+              method="delete"
+              class="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              aria-label="Sair"
+            >
+              <.icon name="hero-arrow-right-start-on-rectangle" class="size-4" />
+            </.link>
+          </div>
+        </div>
+      </header>
+
+      <main class="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div class="mx-auto max-w-7xl">
+          {render_slot(@inner_block)}
+        </div>
+      </main>
+      <footer class="border-t border-slate-200/70 px-4 py-6 text-center text-xs text-slate-400">
+        Snapshots imutáveis · SHA-256 · Histórico encadeado
+      </footer>
+    </div>
 
     <.flash_group flash={@flash} />
     """
   end
+
+  defp role_label(:admin), do: "Administrador"
+  defp role_label(:editor), do: "Editor"
+  defp role_label(:viewer), do: "Leitor"
+  defp role_label(_), do: "Usuário"
 
   @doc """
   Shows the flash group with standard titles and content.

@@ -103,3 +103,71 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+::selection {
+  background: oklch(88% 0.08 205);
+  color: oklch(22% 0.03 240);
+}
+
+button, a, input, textarea, select {
+  outline-offset: 3px;
+}
+
+.contract-document,
+.contract-editor-content {
+  color: oklch(27% 0.025 255);
+  font-size: 1rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.contract-document > :first-child,
+.contract-editor-content > :first-child { margin-top: 0; }
+.contract-document > :last-child,
+.contract-editor-content > :last-child { margin-bottom: 0; }
+
+.contract-document p,
+.contract-editor-content p { margin: 0.8rem 0; min-height: 1.5rem; }
+.contract-document h1,
+.contract-editor-content h1 { margin: 2rem 0 1rem; font-size: 1.85rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.025em; color: oklch(18% 0.025 255); }
+.contract-document h2,
+.contract-editor-content h2 { margin: 1.75rem 0 0.75rem; font-size: 1.45rem; font-weight: 720; line-height: 1.3; letter-spacing: -0.02em; color: oklch(21% 0.025 255); }
+.contract-document h3,
+.contract-editor-content h3 { margin: 1.5rem 0 0.65rem; font-size: 1.15rem; font-weight: 700; color: oklch(25% 0.025 255); }
+.contract-document ul,
+.contract-editor-content ul { margin: 0.8rem 0; list-style: disc; padding-left: 1.6rem; }
+.contract-document ol,
+.contract-editor-content ol { margin: 0.8rem 0; list-style: decimal; padding-left: 1.6rem; }
+.contract-document li,
+.contract-editor-content li { margin: 0.25rem 0; }
+.contract-document blockquote,
+.contract-editor-content blockquote { margin: 1.2rem 0; border-left: 3px solid oklch(67% 0.12 210); background: oklch(97% 0.015 210); padding: 0.7rem 1rem; color: oklch(38% 0.04 230); }
+.contract-document code,
+.contract-editor-content code { border-radius: 0.3rem; background: oklch(94% 0.01 255); padding: 0.12rem 0.32rem; font-size: 0.9em; }
+.contract-document pre,
+.contract-editor-content pre { margin: 1.2rem 0; overflow-x: auto; border-radius: 0.75rem; background: oklch(20% 0.025 255); padding: 1rem; color: white; }
+.contract-document pre code,
+.contract-editor-content pre code { background: transparent; padding: 0; }
+.contract-document a,
+.contract-editor-content a { color: oklch(50% 0.14 215); text-decoration: underline; text-underline-offset: 3px; }
+.contract-document hr,
+.contract-editor-content hr { margin: 2rem 0; border-color: oklch(90% 0.01 255); }
+.contract-document table,
+.contract-editor-content table { margin: 1.25rem 0; width: 100%; border-collapse: collapse; font-size: 0.925rem; }
+.contract-document th,
+.contract-document td,
+.contract-editor-content th,
+.contract-editor-content td { min-width: 7rem; border: 1px solid oklch(85% 0.015 255); padding: 0.65rem 0.75rem; text-align: left; vertical-align: top; }
+.contract-document th,
+.contract-editor-content th { background: oklch(96% 0.01 255); font-weight: 700; }
+
+.contract-editor-content .ProseMirror-selectednode { outline: 2px solid oklch(60% 0.14 210); outline-offset: 2px; }
+.contract-editor-content .selectedCell::after { background: oklch(80% 0.08 210 / 0.35); content: ""; inset: 0; pointer-events: none; position: absolute; z-index: 2; }
+
+.diff-prefix { position: absolute; left: 0.85rem; top: 1.15rem; font-family: ui-monospace, monospace; font-weight: 800; opacity: 0.6; }
+.diff-inline { position: relative; border-radius: 0.65rem; padding: 0.85rem 1rem 0.85rem 2.2rem; overflow-wrap: anywhere; white-space: normal; line-height: 1.75; }
+.diff-content { font-size: 0; }
+.diff-token { font-size: 1rem; }
+.diff-token-whitespace { white-space: pre-wrap; }
+.diff-inline-old { background: oklch(94% 0.035 20); color: oklch(34% 0.09 20); }
+.diff-inline-new { background: oklch(95% 0.045 155); color: oklch(31% 0.08 155); }

@@ -1,36 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="ContractManager" suffix=" · Phoenix Framework">
+    <.live_title default="Contratos" suffix=" · Contract Manager">
       {assigns[:page_title]}
     </.live_title>
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
-    <script>
-      (() => {
-        const setTheme = (theme) => {
-          if (theme === "system") {
-            localStorage.removeItem("phx:theme");
-            document.documentElement.removeAttribute("data-theme");
-          } else {
-            localStorage.setItem("phx:theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
-          }
-        };
-        if (!document.documentElement.hasAttribute("data-theme")) {
-          setTheme(localStorage.getItem("phx:theme") || "system");
-        }
-        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
-        
-        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
-      })();
-    </script>
   </head>
-  <body>
+  <body class="min-h-screen bg-slate-50 text-slate-950 antialiased">
+    <nav
+      :if={!assigns[:live_module]}
+      class="relative z-50 flex min-h-14 items-center justify-end gap-4 border-b border-slate-200 bg-white px-4 text-sm sm:px-6"
+      aria-label="Conta"
+    >
+      <%= if @current_scope do %>
+        <span class="font-semibold text-slate-600">{@current_scope.user.email}</span>
+        <.link href={~p"/users/settings"} class="font-bold text-slate-700 hover:text-cyan-700">
+          Configurações
+        </.link>
+        <.link
+          href={~p"/users/log-out"}
+          method="delete"
+          class="font-bold text-slate-700 hover:text-rose-700"
+        >
+          Sair
+        </.link>
+      <% else %>
+        <.link href={~p"/users/register"} class="font-bold text-slate-700 hover:text-cyan-700">
+          Criar conta
+        </.link>
+        <.link
+          href={~p"/users/log-in"}
+          class="rounded-lg bg-slate-950 px-3 py-2 font-bold text-white"
+        >
+          Entrar
+        </.link>
+      <% end %>
+    </nav>
     {@inner_content}
   </body>
 </html>

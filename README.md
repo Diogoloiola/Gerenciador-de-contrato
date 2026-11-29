@@ -1,18 +1,39 @@
-# ContractManager
+# Contract Manager
 
-To start your Phoenix server:
+Gerenciador de contratos com snapshots imutáveis, histórico encadeado por hashes e comparação granular de versões.
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+## Recursos
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+- Edição rich text com Tiptap e persistência em JSON estruturado.
+- Versões imutáveis protegidas também no PostgreSQL.
+- Objetos de conteúdo imutáveis no estilo Git: hash SHA-256 com cabeçalho de tipo/tamanho,
+  compressão zlib e deduplicação global de blobs.
+- Hash encadeado da versão, diff por palavras para textos menores e por linhas com limite
+  heurístico para arquivos grandes.
+- Comparações executadas de forma assíncrona para não bloquear a montagem da LiveView.
+- Controle de concorrência por versão-base e lock transacional.
+- Histórico com paginação de metadados.
+- Restauração sem sobrescrita: o conteúdo escolhido gera uma nova versão.
+- Diff unificado e lado a lado, com alterações em nível de palavra.
+- Autenticação Phoenix e papéis `viewer`, `editor` e `admin`.
 
-Ready to run in production? Please [check our deployment guides](https://hexdocs.pm/phoenix/deployment.html).
+## Desenvolvimento
 
-## Learn more
+Pré-requisitos: Elixir, Erlang/OTP, PostgreSQL, Node.js e npm.
 
-* Official website: https://www.phoenixframework.org/
-* Guides: https://hexdocs.pm/phoenix/overview.html
-* Docs: https://hexdocs.pm/phoenix
-* Forum: https://elixirforum.com/c/phoenix-forum
-* Source: https://github.com/phoenixframework/phoenix
+```sh
+mix setup
+mix phx.server
+```
+
+A aplicação estará disponível em `http://localhost:4000`.
+
+## Verificação
+
+```sh
+mix precommit
+MIX_ENV=test mix assets.build
+mix hex.audit
+```
+
+O context `ContractManager.Contracts` concentra todas as operações de persistência. A camada web não acessa o `Repo` diretamente.
