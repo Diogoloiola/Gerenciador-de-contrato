@@ -1,6 +1,8 @@
 defmodule ContractManager.Contracts.Diff do
   @moduledoc false
 
+  alias ContractManager.Contracts.Document
+
   @word_diff_max_bytes 20_000
   @myers_max_tokens 1_000
 
@@ -11,6 +13,8 @@ defmodule ContractManager.Contracts.Diff do
 
     %{
       blocks: build_blocks(script),
+      old_text: Document.plain_text(old_document),
+      new_text: Document.plain_text(new_document),
       summary: summary(script)
     }
   end

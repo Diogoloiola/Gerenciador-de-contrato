@@ -2,6 +2,7 @@
    https://tailwindcss.com/docs/configuration */
 
 @import "tailwindcss" source(none);
+@import "diff2html/bundles/css/diff2html.min.css";
 @source "../css";
 @source "../js";
 @source "../../lib/contract_manager_web";
@@ -164,10 +165,8 @@ button, a, input, textarea, select {
 .contract-editor-content .ProseMirror-selectednode { outline: 2px solid oklch(60% 0.14 210); outline-offset: 2px; }
 .contract-editor-content .selectedCell::after { background: oklch(80% 0.08 210 / 0.35); content: ""; inset: 0; pointer-events: none; position: absolute; z-index: 2; }
 
-.diff-prefix { position: absolute; left: 0.85rem; top: 1.15rem; font-family: ui-monospace, monospace; font-weight: 800; opacity: 0.6; }
-.diff-inline { position: relative; border-radius: 0.65rem; padding: 0.85rem 1rem 0.85rem 2.2rem; overflow-wrap: anywhere; white-space: normal; line-height: 1.75; }
-.diff-content { font-size: 0; }
-.diff-token { font-size: 1rem; }
-.diff-token-whitespace { white-space: pre-wrap; }
-.diff-inline-old { background: oklch(94% 0.035 20); color: oklch(34% 0.09 20); }
-.diff-inline-new { background: oklch(95% 0.045 155); color: oklch(31% 0.08 155); }
+.contract-diff-viewer { overflow: hidden; border-radius: 0.9rem; background: #0d1117; box-shadow: 0 18px 45px -28px oklch(15% 0.03 255 / 0.65); }
+.contract-diff-viewer .d2h-file-wrapper { margin: 0; border-radius: 0.9rem; }
+.contract-diff-viewer .d2h-diff-table { font-size: 0.75rem; line-height: 1.5; }
+.contract-diff-viewer .d2h-file-header { height: 2.65rem; padding: 0.5rem 0.75rem; }
+.contract-diff-viewer .d2h-code-line-ctn { min-height: 1.15rem; }

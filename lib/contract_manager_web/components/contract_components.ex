@@ -286,87 +286,27 @@ defmodule ContractManagerWeb.ContractComponents do
   attr :diff, :map, required: true
   attr :mode, :atom, values: [:unified, :split], default: :unified
 
-  def contract_diff(%{mode: :unified} = assigns) do
-    ~H"""
-    <div id="unified-diff" class="space-y-3">
-      <div
-        :for={{block, index} <- Enum.with_index(@diff.blocks)}
-        id={"diff-block-#{index}"}
-        class={diff_block_class(block.kind)}
-      >
-        <%= case block.kind do %>
-          <% :equal -> %>
-            <.document content={wrap_node(block.old)} />
-          <% :deleted -> %>
-            <div class="diff-prefix">−</div>
-            <.document content={wrap_node(block.old)} />
-          <% :inserted -> %>
-            <div class="diff-prefix">+</div>
-            <.document content={wrap_node(block.new)} />
-          <% :changed -> %>
-            <div class="grid gap-2">
-              <div class="diff-inline diff-inline-old">
-                <span class="diff-prefix">−</span> <.inline_diff script={block.inline} side={:old} />
-              </div>
-              <div class="diff-inline diff-inline-new">
-                <span class="diff-prefix">+</span> <.inline_diff script={block.inline} side={:new} />
-              </div>
-            </div>
-        <% end %>
-      </div>
-    </div>
-    """
-  end
-
   def contract_diff(assigns) do
+    assigns =
+      assigns
+      |> assign(:id, if(assigns.mode == :unified, do: "unified-diff", else: "split-diff"))
+      |> assign(:old_text, Base.encode64(assigns.diff.old_text))
+      |> assign(:new_text, Base.encode64(assigns.diff.new_text))
+
     ~H"""
-    <div id="split-diff" class="overflow-hidden rounded-2xl border border-slate-200">
-      <div
-        :for={{block, index} <- Enum.with_index(@diff.blocks)}
-        id={"split-diff-block-#{index}"}
-        class="grid md:grid-cols-2"
-      >
-        <div class={[
-          "min-w-0 border-b border-slate-200 p-5 md:border-r",
-          block.kind in [:deleted, :changed] && "bg-rose-50"
-        ]}>
-          <.document :if={block.old} content={wrap_node(block.old)} />
-        </div>
-        <div class={[
-          "min-w-0 border-b border-slate-200 p-5",
-          block.kind in [:inserted, :changed] && "bg-emerald-50"
-        ]}>
-          <.document :if={block.new} content={wrap_node(block.new)} />
-        </div>
+    <div
+      id={@id}
+      phx-hook="ContractDiff"
+      phx-update="ignore"
+      data-mode={@mode}
+      data-old-text={@old_text}
+      data-new-text={@new_text}
+      class="contract-diff-viewer"
+    >
+      <div class="flex items-center justify-center gap-2 px-5 py-12 text-sm text-slate-400">
+        <.icon name="hero-arrow-path" class="size-4 animate-spin" /> Preparando comparação…
       </div>
     </div>
-    """
-  end
-
-  attr :script, :list, required: true
-  attr :side, :atom, required: true
-
-  defp inline_diff(assigns) do
-    ~H"""
-    <span class="diff-content">
-      <%= for {operation, tokens} <- @script do %>
-        <span :if={show_operation?(operation, @side)} class={inline_diff_class(operation)}>
-          <.diff_token :for={token <- tokens} token={token} />
-        </span>
-      <% end %>
-    </span>
-    """
-  end
-
-  attr :token, :map, required: true
-
-  defp diff_token(assigns) do
-    assigns = assign(assigns, :whitespace?, Regex.match?(~r/^\s+$/u, assigns.token.text))
-
-    ~H"""
-    <span class={["diff-token", @whitespace? && "diff-token-whitespace"]}>
-      <.marked_text text={@token.text} marks={@token.marks} />
-    </span>
     """
   end
 
@@ -391,25 +331,4 @@ defmodule ContractManagerWeb.ContractComponents do
       _ -> nil
     end
   end
-
-  defp wrap_node(node), do: %{"type" => "doc", "content" => [node]}
-
-  defp diff_block_class(:equal), do: "relative rounded-xl border border-slate-200 bg-white p-5"
-
-  defp diff_block_class(:deleted),
-    do: "relative rounded-xl border border-rose-200 bg-rose-50 p-5 pl-10"
-
-  defp diff_block_class(:inserted),
-    do: "relative rounded-xl border border-emerald-200 bg-emerald-50 p-5 pl-10"
-
-  defp diff_block_class(:changed), do: "rounded-xl border border-amber-200 bg-amber-50 p-3"
-
-  defp show_operation?(:eq, _side), do: true
-  defp show_operation?(:del, :old), do: true
-  defp show_operation?(:ins, :new), do: true
-  defp show_operation?(_, _), do: false
-
-  defp inline_diff_class(:del), do: "rounded bg-rose-200 px-0.5 text-rose-950 line-through"
-  defp inline_diff_class(:ins), do: "rounded bg-emerald-200 px-0.5 text-emerald-950"
-  defp inline_diff_class(_), do: nil
 end
