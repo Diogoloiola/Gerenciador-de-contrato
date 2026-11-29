@@ -25,7 +25,7 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/contract_manager"
 import topbar from "../vendor/topbar"
 import ContractDiff from "./contract_diff"
-import ContractEditor from "./contract_editor"
+import DocxEditorHook from "./hooks/DocxEditorHook"
 
 const setTheme = theme => {
   if (theme === "system") {
@@ -47,7 +47,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, ContractDiff, ContractEditor},
+  hooks: {...colocatedHooks, ContractDiff, DocxEditorHook},
 })
 
 // Show progress bar on live navigation and form submits

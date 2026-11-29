@@ -2,6 +2,8 @@
    https://tailwindcss.com/docs/configuration */
 
 @import "tailwindcss" source(none);
+@import "../node_modules/@docx-editor.dev/core/dist/editor.css";
+@import "../js/docx_editor/vanilla_editor.css";
 @import "diff2html/bundles/css/diff2html.min.css";
 @source "../css";
 @source "../js";
@@ -162,11 +164,36 @@ button, a, input, textarea, select {
 .contract-document th,
 .contract-editor-content th { background: oklch(96% 0.01 255); font-weight: 700; }
 
-.contract-editor-content .ProseMirror-selectednode { outline: 2px solid oklch(60% 0.14 210); outline-offset: 2px; }
 .contract-editor-content .selectedCell::after { background: oklch(80% 0.08 210 / 0.35); content: ""; inset: 0; pointer-events: none; position: absolute; z-index: 2; }
 
-.contract-diff-viewer { overflow: hidden; border-radius: 0.9rem; background: #0d1117; box-shadow: 0 18px 45px -28px oklch(15% 0.03 255 / 0.65); }
-.contract-diff-viewer .d2h-file-wrapper { margin: 0; border-radius: 0.9rem; }
-.contract-diff-viewer .d2h-diff-table { font-size: 0.75rem; line-height: 1.5; }
-.contract-diff-viewer .d2h-file-header { height: 2.65rem; padding: 0.5rem 0.75rem; }
-.contract-diff-viewer .d2h-code-line-ctn { min-height: 1.15rem; }
+.contract-diff-viewer {
+  --d2h-bg-color: white;
+  --d2h-border-color: oklch(90% 0.012 255);
+  --d2h-line-border-color: oklch(92% 0.01 255);
+  --d2h-ins-bg-color: oklch(97% 0.025 155);
+  --d2h-ins-border-color: oklch(88% 0.07 155);
+  --d2h-ins-highlight-bg-color: oklch(88% 0.09 155);
+  --d2h-del-bg-color: oklch(97% 0.022 20);
+  --d2h-del-border-color: oklch(89% 0.06 20);
+  --d2h-del-highlight-bg-color: oklch(89% 0.08 20);
+  overflow: hidden;
+  border: 1px solid oklch(89% 0.012 255);
+  border-radius: 1rem;
+  background: white;
+  box-shadow: 0 16px 40px -30px oklch(28% 0.03 255 / 0.35);
+}
+.contract-diff-viewer .d2h-file-wrapper { margin: 0; border: 0; border-radius: 0; }
+.contract-diff-viewer .d2h-file-header { display: none; }
+.contract-diff-viewer .d2h-diff-table { font-family: inherit; font-size: 0.875rem; line-height: 1.65; }
+.contract-diff-viewer .d2h-diff-tbody tr:has(.d2h-info) { display: none; }
+.contract-diff-viewer :is(.d2h-code-linenumber, .d2h-code-side-linenumber) { display: none; }
+.contract-diff-viewer :is(.d2h-code-line, .d2h-code-side-line) { gap: 0.55rem; padding: 0.6rem 1rem; }
+.contract-diff-viewer .d2h-code-line-prefix { display: inline-flex; flex: 0 0 1.1rem; justify-content: center; font-weight: 800; }
+.contract-diff-viewer .d2h-del .d2h-code-line-prefix { color: oklch(55% 0.18 20); }
+.contract-diff-viewer .d2h-ins .d2h-code-line-prefix { color: oklch(48% 0.14 155); }
+.contract-diff-viewer .d2h-cntx .d2h-code-line-prefix { visibility: hidden; }
+.contract-diff-viewer .d2h-code-line-ctn { min-height: 1.3rem; color: oklch(28% 0.025 255); white-space: pre-wrap; }
+.contract-diff-viewer :is(.d2h-del, .d2h-ins) { border-left-width: 3px; }
+.contract-diff-viewer .d2h-cntx { background: white; }
+.contract-diff-viewer .d2h-files-diff { min-width: 42rem; }
+.contract-diff-viewer .d2h-files-diff colgroup col:nth-child(odd) { width: 0 !important; }

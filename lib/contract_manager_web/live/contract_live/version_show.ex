@@ -75,6 +75,13 @@ defmodule ContractManagerWeb.ContractLive.VersionShow do
           </div>
           <div class="flex flex-wrap gap-2">
             <.link
+              id="download-version-docx"
+              href={~p"/contracts/#{@contract.id}/versions/#{@version.id}/document"}
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700"
+            >
+              <.icon name="hero-arrow-down-tray" class="size-4" /> Baixar DOCX
+            </.link>
+            <.link
               :if={@version.parent_version_id}
               navigate={
                 ~p"/contracts/#{@contract.id}/compare?from=#{@version.parent_version_id}&to=#{@version.id}"
@@ -90,7 +97,9 @@ defmodule ContractManagerWeb.ContractLive.VersionShow do
               phx-click="restore"
               data-confirm="Criar uma nova versão com o conteúdo deste snapshot?"
               class="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-cyan-800"
-            ><.icon name="hero-arrow-path" class="size-4" /> Usar como base</button>
+            >
+              <.icon name="hero-arrow-path" class="size-4" /> Usar como base
+            </button>
           </div>
         </div>
 
@@ -119,14 +128,16 @@ defmodule ContractManagerWeb.ContractLive.VersionShow do
           </div>
         </div>
 
-        <div class="rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-          <div class="border-b border-slate-100 px-6 py-4 sm:px-10">
+        <div
+          id="version-message"
+          class="rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-sm sm:px-10"
+        >
+          <div>
             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Mensagem</p>
             <p class="mt-1 text-sm font-semibold text-slate-700">
               {@version.message || "Alteração sem mensagem"}
             </p>
           </div>
-          <.document content={@version.content} class="px-6 py-8 sm:px-10 sm:py-12 lg:px-16" />
         </div>
       </section>
     </Layouts.app>

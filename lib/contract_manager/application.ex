@@ -12,6 +12,7 @@ defmodule ContractManager.Application do
       ContractManager.Repo,
       {DNSCluster, query: Application.get_env(:contract_manager, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: ContractManager.PubSub},
+      ChromicPDF,
       # Start a worker by calling: ContractManager.Worker.start_link(arg)
       # {ContractManager.Worker, arg},
       # Start to serve requests, typically the last entry

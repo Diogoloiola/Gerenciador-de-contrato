@@ -6,6 +6,8 @@ const decodeBase64 = value => {
   return new TextDecoder().decode(bytes)
 }
 
+const normalizeFinalNewline = value => value === "" || value.endsWith("\n") ? value : `${value}\n`
+
 const ContractDiff = {
   mounted() {
     this.draw()
@@ -20,8 +22,8 @@ const ContractDiff = {
   },
 
   draw() {
-    const oldText = decodeBase64(this.el.dataset.oldText)
-    const newText = decodeBase64(this.el.dataset.newText)
+    const oldText = normalizeFinalNewline(decodeBase64(this.el.dataset.oldText))
+    const newText = normalizeFinalNewline(decodeBase64(this.el.dataset.newText))
     const renderId = Symbol("contract-diff")
     this.renderId = renderId
 
@@ -31,11 +33,12 @@ const ContractDiff = {
         if (this.renderId !== renderId) return
 
         this.el.innerHTML = renderDiff(patch, {
-          colorScheme: "dark",
+          colorScheme: "light",
           diffStyle: "word",
           drawFileList: false,
           matching: "lines",
           outputFormat: this.el.dataset.mode === "split" ? "side-by-side" : "line-by-line",
+          wrapLines: true,
         })
       },
     })

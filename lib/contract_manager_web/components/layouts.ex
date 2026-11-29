@@ -31,6 +31,8 @@ defmodule ContractManagerWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
+  attr :container_class, :string, default: "max-w-7xl"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -92,7 +94,7 @@ defmodule ContractManagerWeb.Layouts do
       </header>
 
       <main class="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div class="mx-auto max-w-7xl">
+        <div class={["mx-auto", @container_class]}>
           {render_slot(@inner_block)}
         </div>
       </main>

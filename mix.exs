@@ -65,6 +65,7 @@ defmodule ContractManager.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
+      {:chromic_pdf, "~> 1.17"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"}
     ]
@@ -87,10 +88,16 @@ defmodule ContractManager.MixProject do
         "esbuild.install --if-missing",
         "cmd --cd assets npm install"
       ],
-      "assets.build": ["compile", "tailwind contract_manager", "esbuild contract_manager"],
+      "assets.build": [
+        "compile",
+        "tailwind contract_manager",
+        "esbuild contract_manager",
+        "cmd --cd assets cp node_modules/@docx-editor.dev/core/dist/harfbuzz.wasm ../priv/static/assets/js/harfbuzz.wasm"
+      ],
       "assets.deploy": [
         "tailwind contract_manager --minify",
         "esbuild contract_manager --minify",
+        "cmd --cd assets cp node_modules/@docx-editor.dev/core/dist/harfbuzz.wasm ../priv/static/assets/js/harfbuzz.wasm",
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]

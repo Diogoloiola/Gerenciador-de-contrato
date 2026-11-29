@@ -1,11 +1,7 @@
 defmodule ContractManager.Contracts.Hasher do
   @moduledoc false
 
-  def content_hash(content) do
-    content
-    |> canonical_json()
-    |> then(&object_hash("blob", &1))
-  end
+  def content_hash(content) when is_binary(content), do: object_hash("blob", content)
 
   def version_hash(attrs) when is_map(attrs) do
     attrs

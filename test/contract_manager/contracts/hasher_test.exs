@@ -8,7 +8,7 @@ defmodule ContractManager.Contracts.HasherTest do
   end
 
   test "content and parent changes produce different hashes" do
-    refute Hasher.content_hash(%{"text" => "A"}) == Hasher.content_hash(%{"text" => "B"})
+    refute Hasher.content_hash("A") == Hasher.content_hash("B")
 
     base = %{
       hash_schema: 1,

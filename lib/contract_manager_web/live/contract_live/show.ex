@@ -72,6 +72,13 @@ defmodule ContractManagerWeb.ContractLive.Show do
             </h1>
           </div>
           <div class="flex flex-wrap gap-2">
+            <.link
+              id="download-current-docx"
+              href={~p"/contracts/#{@contract.id}/versions/#{@version.id}/document"}
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-cyan-300 hover:text-cyan-800"
+            >
+              <.icon name="hero-arrow-down-tray" class="size-4" /> Baixar DOCX
+            </.link>
             <.form
               :if={@can_change_status?}
               for={@status_form}
@@ -134,8 +141,11 @@ defmodule ContractManagerWeb.ContractLive.Show do
           />
         </div>
 
-        <div class="rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
-          <div class="border-b border-slate-100 px-6 py-4 sm:px-10">
+        <div
+          id="current-version-message"
+          class="rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-sm sm:px-10"
+        >
+          <div>
             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
               Mensagem da versão
             </p>
@@ -143,7 +153,6 @@ defmodule ContractManagerWeb.ContractLive.Show do
               {@version.message || "Alteração sem mensagem"}
             </p>
           </div>
-          <.document content={@version.content} class="px-6 py-8 sm:px-10 sm:py-12 lg:px-16" />
         </div>
       </section>
     </Layouts.app>

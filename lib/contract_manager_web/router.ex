@@ -63,6 +63,8 @@ defmodule ContractManagerWeb.Router do
       live "/contracts/:id/compare", ContractLive.Compare, :compare
     end
 
+    get "/contracts/:contract_id/versions/:version_id/document", DocumentController, :show
+    post "/contracts/:contract_id/pdf", PdfController, :create
     post "/users/update-password", UserSessionController, :update_password
   end
 

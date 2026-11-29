@@ -140,7 +140,7 @@ defmodule ContractManager.Contracts do
         blob_changeset: ContractBlob.build(document),
         content_hash: Hasher.content_hash(document),
         message: optional_string(attrs, :message),
-        metadata: Map.get(attrs, :metadata, Map.get(attrs, "metadata", default_metadata())),
+        metadata: metadata_from_attrs(attrs),
         inserted_at: DateTime.utc_now(:second)
       }
 
@@ -238,7 +238,7 @@ defmodule ContractManager.Contracts do
     inserted_at = DateTime.utc_now(:second)
     content_hash = Hasher.content_hash(document)
     message = optional_string(attrs, :message) || "Versão inicial"
-    metadata = default_metadata()
+    metadata = metadata_from_attrs(attrs)
 
     version_hash =
       calculate_version_hash(%{
@@ -426,7 +426,18 @@ defmodule ContractManager.Contracts do
   end
 
   defp default_metadata do
-    %{"document_schema" => @document_schema, "hash_schema" => @hash_schema}
+    %{
+      "document_format" => "docx",
+      "document_schema" => @document_schema,
+      "hash_schema" => @hash_schema
+    }
+  end
+
+  defp metadata_from_attrs(attrs) do
+    case value(attrs, :metadata) do
+      metadata when is_map(metadata) -> Map.merge(default_metadata(), metadata)
+      _ -> default_metadata()
+    end
   end
 
   defp verify_version(version) do

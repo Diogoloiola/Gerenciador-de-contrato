@@ -4,7 +4,7 @@ Gerenciador de contratos com snapshots imutáveis, histórico encadeado por hash
 
 ## Recursos
 
-- Edição rich text com Tiptap e persistência em JSON estruturado.
+- Edição nativa de DOCX, com preservação do arquivo OOXML e versionamento imutável.
 - Versões imutáveis protegidas também no PostgreSQL.
 - Objetos de conteúdo imutáveis no estilo Git: hash SHA-256 com cabeçalho de tipo/tamanho,
   compressão zlib e deduplicação global de blobs.

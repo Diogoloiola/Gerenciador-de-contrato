@@ -11,7 +11,7 @@ defmodule ContractManager.Contracts.ContractVersion do
   schema "contract_versions" do
     field :version_number, :integer
     field :message, :string
-    field :content, :map, virtual: true
+    field :content, :binary, virtual: true, redact: true
     field :content_hash, :string
     field :version_hash, :string
     field :metadata, :map, default: %{}

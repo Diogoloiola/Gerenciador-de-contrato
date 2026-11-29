@@ -1,204 +1,110 @@
 defmodule ContractManager.Contracts.Document do
   @moduledoc false
 
-  @max_bytes 1_500_000
-  @max_depth 24
-  @alignments ~w(left center right justify)
-  @container_types ~w(doc paragraph blockquote bulletList orderedList listItem table tableRow tableCell tableHeader)
-  @leaf_types ~w(horizontalRule hardBreak)
-  @mark_types ~w(bold italic underline strike code link)
-
-  def empty do
-    %{"type" => "doc", "content" => [%{"type" => "paragraph"}]}
-  end
+  @max_bytes 15_000_000
+  @max_xml_bytes 25_000_000
+  @required_entries [~c"[Content_Types].xml", ~c"word/document.xml"]
 
   def decode_and_normalize(content) when is_binary(content) do
     with :ok <- validate_size(content),
-         {:ok, decoded} <- Jason.decode(content) do
-      normalize(decoded)
+         true <- docx_archive?(content),
+         {:ok, entries} <- extract_entries(content),
+         :ok <- validate_entries(entries) do
+      {:ok, content}
     else
-      {:error, %Jason.DecodeError{}} -> {:error, :invalid_json}
-      error -> error
+      false -> {:error, :invalid_docx}
+      {:error, :einval} -> {:error, :invalid_docx}
+      {:error, _reason} = error -> error
     end
   end
 
-  def decode_and_normalize(content) when is_map(content), do: normalize(content)
-  def decode_and_normalize(_), do: {:error, :invalid_document}
+  def decode_and_normalize(_content), do: {:error, :invalid_docx}
+  def normalize(content), do: decode_and_normalize(content)
 
-  def normalize(document) do
-    with {:ok, normalized} <- normalize_node(document, 0),
-         true <- normalized["type"] == "doc" do
-      {:ok, normalized}
+  def plain_text(content) when is_binary(content) do
+    with {:ok, entries} <- extract_entries(content),
+         xml when is_binary(xml) <- entry(entries, ~c"word/document.xml") do
+      xml
+      |> String.replace(~r/<w:tab\b[^>]*\/>/u, "\t")
+      |> String.replace(~r/<w:br\b[^>]*\/>/u, "\n")
+      |> String.replace(~r/<\/w:p>/u, "\n")
+      |> String.replace(~r/<\/w:tr>/u, "\n")
+      |> String.replace(~r/<\/w:tc>/u, "\t")
+      |> String.replace(~r/<[^>]+>/u, "")
+      |> decode_xml_entities()
+      |> String.replace(~r/[ \t]+\n/u, "\n")
+      |> String.replace(~r/\n{3,}/u, "\n\n")
+      |> String.trim()
     else
-      false -> {:error, :invalid_document_root}
-      error -> error
+      _ -> ""
     end
   end
 
-  def plain_text(document) do
-    document
-    |> text_parts()
-    |> IO.iodata_to_binary()
-    |> String.replace(~r/[ \t]+\n/u, "\n")
-    |> String.replace(~r/\n{3,}/u, "\n\n")
-    |> String.trim()
-  end
+  def plain_text(_content), do: ""
+  def empty?(content), do: plain_text(content) == ""
 
-  def empty?(document), do: plain_text(document) == ""
+  defp validate_size(content) when byte_size(content) > @max_bytes,
+    do: {:error, :document_too_large}
 
-  defp validate_size(content) when byte_size(content) <= @max_bytes, do: :ok
-  defp validate_size(_content), do: {:error, :document_too_large}
+  defp validate_size(content) when byte_size(content) >= 100, do: :ok
+  defp validate_size(_content), do: {:error, :invalid_docx}
 
-  defp normalize_node(_node, depth) when depth > @max_depth,
-    do: {:error, :document_too_deep}
+  defp docx_archive?(<<"PK", _rest::binary>>), do: true
+  defp docx_archive?(_content), do: false
 
-  defp normalize_node(%{"type" => "text", "text" => text} = node, _depth)
-       when is_binary(text) do
-    with {:ok, marks} <- normalize_marks(Map.get(node, "marks", [])) do
-      normalized = %{"type" => "text", "text" => text}
-      {:ok, if(marks == [], do: normalized, else: Map.put(normalized, "marks", marks))}
+  defp extract_entries(content) do
+    with {:ok, table} <- :zip.table(content),
+         :ok <- validate_archive_table(table),
+         {:ok, entries} <-
+           :zip.extract(content, [:memory, {:file_list, @required_entries}]) do
+      {:ok, entries}
     end
+  rescue
+    _error -> {:error, :invalid_docx}
+  catch
+    :exit, _reason -> {:error, :invalid_docx}
   end
 
-  defp normalize_node(%{"type" => "heading"} = node, depth) do
-    attrs = Map.get(node, "attrs", %{})
-    level = Map.get(attrs, "level", 1)
-
-    if level in 1..3 do
-      normalize_container(node, depth, %{"level" => level} |> maybe_alignment(attrs))
-    else
-      {:error, :invalid_heading_level}
-    end
-  end
-
-  defp normalize_node(%{"type" => type} = node, depth) when type in @container_types do
-    normalize_container(node, depth, allowed_attrs(type, Map.get(node, "attrs", %{})))
-  end
-
-  defp normalize_node(%{"type" => "codeBlock"} = node, depth) do
-    normalize_container(node, depth, %{})
-  end
-
-  defp normalize_node(%{"type" => type}, _depth) when type in @leaf_types,
-    do: {:ok, %{"type" => type}}
-
-  defp normalize_node(_, _depth), do: {:error, :unsupported_document_node}
-
-  defp normalize_container(%{"type" => type} = node, depth, attrs) do
-    with {:ok, content} <- normalize_children(Map.get(node, "content", []), depth + 1) do
-      normalized = %{"type" => type}
-      normalized = if content == [], do: normalized, else: Map.put(normalized, "content", content)
-      {:ok, if(attrs == %{}, do: normalized, else: Map.put(normalized, "attrs", attrs))}
-    end
-  end
-
-  defp normalize_children(children, depth) when is_list(children) do
-    Enum.reduce_while(children, {:ok, []}, fn child, {:ok, acc} ->
-      case normalize_node(child, depth) do
-        {:ok, normalized} -> {:cont, {:ok, [normalized | acc]}}
-        error -> {:halt, error}
+  defp validate_archive_table(table) do
+    required_entries =
+      for {:zip_file, name, file_info, _comment, _offset, _compressed_size} <- table,
+          name in @required_entries do
+        {name, elem(file_info, 1)}
       end
-    end)
-    |> case do
-      {:ok, children} -> {:ok, Enum.reverse(children)}
-      error -> error
-    end
+
+    names = Enum.map(required_entries, &elem(&1, 0))
+    total_size = Enum.sum(Enum.map(required_entries, &elem(&1, 1)))
+
+    if Enum.all?(@required_entries, &(&1 in names)) and total_size <= @max_xml_bytes,
+      do: :ok,
+      else: {:error, :invalid_docx}
   end
 
-  defp normalize_children(_, _depth), do: {:error, :invalid_document_content}
-
-  defp normalize_marks(marks) when is_list(marks) do
-    marks
-    |> Enum.reduce_while({:ok, []}, fn mark, {:ok, acc} ->
-      case normalize_mark(mark) do
-        {:ok, normalized} -> {:cont, {:ok, [normalized | acc]}}
-        error -> {:halt, error}
-      end
-    end)
-    |> case do
-      {:ok, normalized} -> {:ok, normalized |> Enum.uniq() |> Enum.sort_by(& &1["type"])}
-      error -> error
-    end
-  end
-
-  defp normalize_marks(_), do: {:error, :invalid_marks}
-
-  defp normalize_mark(%{"type" => type}) when type in @mark_types and type != "link",
-    do: {:ok, %{"type" => type}}
-
-  defp normalize_mark(%{"type" => "link", "attrs" => %{"href" => href}} = mark)
-       when is_binary(href) do
-    if safe_url?(href) do
-      target = get_in(mark, ["attrs", "target"])
-      attrs = %{"href" => href}
-      attrs = if target == "_blank", do: Map.put(attrs, "target", "_blank"), else: attrs
-      {:ok, %{"type" => "link", "attrs" => attrs}}
+  defp validate_entries(entries) do
+    with content_types when is_binary(content_types) <- entry(entries, ~c"[Content_Types].xml"),
+         document_xml when is_binary(document_xml) <- entry(entries, ~c"word/document.xml"),
+         true <- byte_size(content_types) + byte_size(document_xml) <= @max_xml_bytes,
+         true <- String.contains?(content_types, "wordprocessingml.document"),
+         true <- Regex.match?(~r/<(?:[[:alnum:]_-]+:)?document\b/u, document_xml) do
+      :ok
     else
-      {:error, :unsafe_link}
+      _ -> {:error, :invalid_docx}
     end
   end
 
-  defp normalize_mark(_), do: {:error, :unsupported_document_mark}
-
-  defp allowed_attrs(type, attrs) when type in ~w(paragraph), do: maybe_alignment(%{}, attrs)
-  defp allowed_attrs("orderedList", attrs), do: integer_attr(attrs, "start", 1, 1, 10_000)
-
-  defp allowed_attrs(type, attrs) when type in ~w(tableCell tableHeader) do
-    %{}
-    |> put_integer_attr(attrs, "colspan", 1, 1, 100)
-    |> put_integer_attr(attrs, "rowspan", 1, 1, 100)
-    |> put_integer_list_attr(attrs, "colwidth")
-  end
-
-  defp allowed_attrs(_type, _attrs), do: %{}
-
-  defp maybe_alignment(result, attrs) do
-    case Map.get(attrs, "textAlign") do
-      alignment when alignment in @alignments -> Map.put(result, "textAlign", alignment)
-      _ -> result
+  defp entry(entries, name) do
+    case List.keyfind(entries, name, 0) do
+      {^name, data} -> data
+      nil -> nil
     end
   end
 
-  defp integer_attr(attrs, key, default, min, max) do
-    value = Map.get(attrs, key, default)
-    if is_integer(value) and value >= min and value <= max, do: %{key => value}, else: %{}
+  defp decode_xml_entities(text) do
+    text
+    |> String.replace("&lt;", "<")
+    |> String.replace("&gt;", ">")
+    |> String.replace("&quot;", "\"")
+    |> String.replace("&apos;", "'")
+    |> String.replace("&amp;", "&")
   end
-
-  defp put_integer_attr(result, attrs, key, default, min, max) do
-    value = Map.get(attrs, key, default)
-
-    if is_integer(value) and value >= min and value <= max,
-      do: Map.put(result, key, value),
-      else: result
-  end
-
-  defp put_integer_list_attr(result, attrs, key) do
-    case Map.get(attrs, key) do
-      values when is_list(values) ->
-        if Enum.all?(values, &(is_integer(&1) and &1 > 0 and &1 <= 5_000)),
-          do: Map.put(result, key, values),
-          else: result
-
-      _ ->
-        result
-    end
-  end
-
-  defp safe_url?(href) do
-    uri = URI.parse(String.trim(href))
-    uri.scheme in ["http", "https", "mailto", "tel"] or (is_nil(uri.scheme) and is_nil(uri.host))
-  end
-
-  defp text_parts(%{"type" => "text", "text" => text}), do: text
-  defp text_parts(%{"type" => "hardBreak"}), do: "\n"
-  defp text_parts(%{"type" => "horizontalRule"}), do: "\n---\n"
-
-  defp text_parts(%{"type" => type} = node) do
-    separator =
-      if type in ~w(paragraph heading listItem tableRow blockquote codeBlock), do: "\n", else: ""
-
-    [Enum.map(Map.get(node, "content", []), &text_parts/1), separator]
-  end
-
-  defp text_parts(_), do: ""
 end

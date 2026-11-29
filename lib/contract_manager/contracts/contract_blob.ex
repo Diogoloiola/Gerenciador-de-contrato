@@ -15,15 +15,14 @@ defmodule ContractManager.Contracts.ContractBlob do
     timestamps(type: :utc_datetime, updated_at: false)
   end
 
-  def build(document) when is_map(document) do
-    payload = Hasher.canonical_json(document)
-    compressed = :zlib.compress(payload)
+  def build(document) when is_binary(document) do
+    compressed = :zlib.compress(document)
 
     %__MODULE__{}
     |> change(%{
-      hash: Hasher.object_hash("blob", payload),
+      hash: Hasher.object_hash("blob", document),
       data: compressed,
-      byte_size: byte_size(payload),
+      byte_size: byte_size(document),
       compressed_size: byte_size(compressed)
     })
     |> validate_required([:hash, :data, :byte_size, :compressed_size])
@@ -35,9 +34,5 @@ defmodule ContractManager.Contracts.ContractBlob do
     |> check_constraint(:byte_size, name: :contract_blobs_sizes_must_be_positive)
   end
 
-  def document!(%__MODULE__{data: data}) when is_binary(data) do
-    data
-    |> :zlib.uncompress()
-    |> Jason.decode!()
-  end
+  def document!(%__MODULE__{data: data}) when is_binary(data), do: :zlib.uncompress(data)
 end

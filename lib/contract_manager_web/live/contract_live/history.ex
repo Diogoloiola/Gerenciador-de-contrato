@@ -93,10 +93,13 @@ defmodule ContractManagerWeb.ContractLive.History do
                     </span>
                     <span class="font-mono text-xs font-semibold text-cyan-700">
                       {short_hash(version.version_hash)}
-                    </span><span
+                    </span>
+                    <span
                       :if={version.id == @contract.current_version_id}
                       class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800"
-                    >Atual</span>
+                    >
+                      Atual
+                    </span>
                   </div>
                   <h2 class="mt-2 font-semibold text-slate-800">
                     {version.message || "Alteração sem mensagem"}
