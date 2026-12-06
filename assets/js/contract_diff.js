@@ -6,7 +6,8 @@ const decodeBase64 = value => {
   return new TextDecoder().decode(bytes)
 }
 
-const normalizeFinalNewline = value => value === "" || value.endsWith("\n") ? value : `${value}\n`
+// Terminate every document line, including a final empty paragraph.
+const normalizeFinalNewline = value => value === "" ? value : `${value}\n`
 
 const ContractDiff = {
   mounted() {

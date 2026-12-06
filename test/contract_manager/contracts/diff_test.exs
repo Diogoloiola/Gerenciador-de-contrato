@@ -30,4 +30,13 @@ defmodule ContractManager.Contracts.DiffTest do
     assert diff.summary.added == 2_100
     assert diff.summary.removed == 2_100
   end
+
+  test "detects changes consisting only of spaces or blank lines" do
+    for text <- [" Texto", "Texto ", "Texto\t", "\nTexto", "Texto\n", "Texto\n\n\n"] do
+      diff = Diff.compare(document("Texto"), document(text))
+
+      assert diff.new_text == text
+      assert diff.summary.added > 0
+    end
+  end
 end

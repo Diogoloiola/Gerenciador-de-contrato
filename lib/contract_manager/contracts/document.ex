@@ -25,23 +25,30 @@ defmodule ContractManager.Contracts.Document do
     with {:ok, entries} <- extract_entries(content),
          xml when is_binary(xml) <- entry(entries, ~c"word/document.xml") do
       xml
-      |> String.replace(~r/<w:tab\b[^>]*\/>/u, "\t")
-      |> String.replace(~r/<w:br\b[^>]*\/>/u, "\n")
-      |> String.replace(~r/<\/w:p>/u, "\n")
-      |> String.replace(~r/<\/w:tr>/u, "\n")
-      |> String.replace(~r/<\/w:tc>/u, "\t")
-      |> String.replace(~r/<[^>]+>/u, "")
+      |> text_tokens()
+      |> Enum.map_join(&token_text/1)
       |> decode_xml_entities()
-      |> String.replace(~r/[ \t]+\n/u, "\n")
-      |> String.replace(~r/\n{3,}/u, "\n\n")
-      |> String.trim()
+      |> String.replace_suffix("\n", "")
     else
       _ -> ""
     end
   end
 
   def plain_text(_content), do: ""
-  def empty?(content), do: plain_text(content) == ""
+  def empty?(content), do: String.trim(plain_text(content)) == ""
+
+  # Read only document text and structural separators, ignoring XML indentation.
+  defp text_tokens(xml) do
+    Regex.scan(
+      ~r/<w:t\b[^>]*>.*?<\/w:t>|<w:(?:tab|br|cr|p)\b[^>]*\/>|<\/w:(?:p|tr|tc)>/su,
+      xml
+    )
+  end
+
+  defp token_text(["<w:tab" <> _]), do: "\t"
+  defp token_text(["<w:t" <> _ = token]), do: String.replace(token, ~r/<[^>]+>/u, "")
+  defp token_text(["</w:tc>"]), do: "\t"
+  defp token_text([_separator]), do: "\n"
 
   defp validate_size(content) when byte_size(content) > @max_bytes,
     do: {:error, :document_too_large}
